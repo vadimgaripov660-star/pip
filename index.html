@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Диагностика с практикантом</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #0a0a0a;
+    color: #d8d8d8;
+    min-height: 100vh;
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.02) 0%, transparent 50%);
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+header {
+    background: linear-gradient(180deg, #000 0%, #151515 100%);
+    border-bottom: 1px solid #333;
+    padding: 25px 40px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo-icon {
+    width: 55px;
+    height: 55px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    background: #000;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+
+.logo-text h1 {
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: #fff;
+    text-transform: uppercase;
+    font-weight: normal;
+}
+
+.logo-text p {
+    font-size: 12px;
+    color: #888;
+    letter-spacing: 2px;
+    font-style: italic;
+    margin-top: 4px;
+}
+
+.header-info {
+    text-align: right;
+    font-size: 12px;
+    color: #777;
+    letter-spacing: 1px;
+}
+
+.header-info strong {
+    color: #ccc;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.container {
+    display: flex;
+    min-height: calc(100vh - 110px);
+    position: relative;
+    z-index: 2;
+}
+
+aside {
+    width: 280px;
+    background: #0f0f0f;
+    border-right: 1px solid #2a2a2a;
+    padding: 30px 20px;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.5);
+}
+
+.aside-title {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #666;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2a2a2a;
+    text-align: center;
+}
+
+.category {
+    margin-bottom: 25px;
+}
+
+.category-btn {
+    width: 100%;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #ddd;
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category-btn:hover {
+    background: #222;
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+
+.category-btn.active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+}
+
+.category-btn .arrow {
+    transition: transform 0.3s;
+    font-size: 12px;
+}
+
+.category-btn.active .arrow {
+    transform: rotate(90deg);
+}
+
+.fault-list {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: #080808;
+    border-left: 2px solid #444;
+    margin-top: 5px;
+}
+
+.fault-list.open {
+    max-height: 800px;
+}
+
+.fault-item {
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #aaa;
+    border-bottom: 1px solid #1a1a1a;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+}
+
+.fault-item:hover {
+    background: #1a1a1a;
+    color: #fff;
+    padding-left: 25px;
+}
+
+.fault-item::before {
+    content: '▸ ';
+    color: #555;
+    margin-right: 5px;
+}
+
+.fault-item:hover::before {
+    color: #fff;
+}
+
+main {
+    flex: 1;
+    padding: 40px;
+}
+
+.page {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.main-title {
+    font-size: 32px;
+    color: #fff;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    text-align: center;
+    font-weight: normal;
+}
+
+.main-subtitle {
+    text-align: center;
+    color: #777;
+    font-style: italic;
+    margin-bottom: 40px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.divider {
+    width: 80px;
+    height: 1px;
+    background: #fff;
+    margin: 0 auto 40px;
+}
+
+.posts-section h2 {
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: #bbb;
+    text-transform: uppercase;
+    margin-bottom: 25px;
+    text-align: center;
+    font-weight: normal;
+}
+
+.posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.post-card {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    padding: 25px;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.post-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: #fff;
+    transition: height 0.3s;
+}
+
+.post-card:hover {
+    background: #181818;
+    border-color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+
+.post-card:hover::before {
+    height: 100%;
+}
+
+.post-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #888;
+    text-transform: uppercase;
+    border: 1px solid #444;
+    padding: 3px 10px;
+    margin-bottom: 12px;
+}
+
+.post-card h3 {
+    font-size: 17px;
+    color: #fff;
+    margin-bottom: 10px;
+    font-weight: normal;
+    letter-spacing: 0.5px;
+}
+
+.post-card p {
+    font-size: 13px;
+    color: #999;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.post-link {
+    color: #ccc;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid #555;
+    padding-bottom: 2px;
+    transition: all 0.2s;
+}
+
+.post-card:hover .post-link {
+    color: #fff;
+    border-color: #fff;
+}
+
+.fault-page-header {
+    border-bottom: 1px solid #333;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.back-btn {
+    background: none;
+    border: 1px solid #555;
+    color: #ccc;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 25px;
+    transition: all 0.2s;
+}
+
+.back-btn:hover {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+}
+
+.fault-page-header h2 {
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 2px;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+
+.fault-page-header .meta {
+    color: #777;
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 1px;
+}
+
+.fault-section {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    padding: 25px 30px;
+    margin-bottom: 20px;
+}
+
+.fault-section h3 {
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #333;
+    font-weight: normal;
+}
+
+.fault-section p, .fault-section li {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #bbb;
+    margin-bottom: 10px;
+}
+
+.fault-section ul, .fault-section ol {
+    padding-left: 25px;
+}
+
+.fault-section li {
+    margin-bottom: 8px;
+}
+
+.fault-section strong {
+    color: #fff;
+}
+
+footer {
+    background: #000;
+    border-top: 1px solid #2a2a2a;
+    padding: 20px;
+    text-align: center;
+    color: #555;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">Д</div>
+        <div class="logo-text">
+            <h1>Диагностика с практикантом</h1>
+            <p>— служба технической поддержки —</p>
+        </div>
+    </div>
+    <div class="header-info">
+        <strong>ДЕЖУРНЫЙ ИНЖЕНЕР</strong>
+        Практикант · Смена №17<br>
+        <span style="color:#555">22 июня 2026 · 09:42</span>
+    </div>
+</header>
+
+<div class="container">
+
+    <aside>
+        <div class="aside-title">Каталог неисправностей</div>
+
+        <div class="category">
+            <button class="category-btn" onclick="toggleCategory(this, 'printers')">
+                <span>⚙ Принтеры</span>
+                <span class="arrow">▶</span>
+            </button>
+            <div class="fault-list" id="printers">
+                <div class="fault-item" onclick="showFault('p1')">Замятие бумаги</div>
+                <div class="fault-item" onclick="showFault('p2')">Полосы при печати</div>
+                <div class="fault-item" onclick="showFault('p3')">Не захватывает бумагу</div>
+                <div class="fault-item" onclick="showFault('p4')">Ошибка картриджа</div>
+                <div class="fault-item" onclick="showFault('p5')">Бледная печать</div>
+                <div class="fault-item" onclick="showFault('p6')">Не подключается к ПК</div>
+            </div>
+        </div>
+
+        <div class="category">
+            <button class="category-btn" onclick="toggleCategory(this, 'computers')">
+                <span>▣ Компьютеры</span>
+                <span class="arrow">▶</span>
+            </button>
+            <div class="fault-list" id="computers">
+                <div class="fault-item" onclick="showFault('c1')">Синий экран (BSOD)</div>
+                <div class="fault-item" onclick="showFault('c2')">Компьютер не включается</div>
+                <div class="fault-item" onclick="showFault('c3')">Перегрев системы</div>
+                <div class="fault-item" onclick="showFault('c4')">Писки при загрузке</div>
+                <div class="fault-item" onclick="showFault('c5')">Медленная работа</div>
+                <div class="fault-item" onclick="showFault('c6')">Не видит жёсткий диск</div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+
+        <div class="page active" id="home">
+            <h1 class="main-title">Главный пульт</h1>
+            <p class="main-subtitle">«Каждая поломка — это история, которую нужно услышать»</p>
+            <div class="divider"></div>
+
+            <div class="posts-section">
+                <h2>— Заметки из мастерской —</h2>
+                <div class="posts-grid" id="postsGrid"></div>
+            </div>
+        </div>
+
+        <div class="page" id="faultPage">
+            <button class="back-btn" onclick="showHome()">← Назад к главной</button>
+            <div class="fault-page-header">
+                <h2 id="faultTitle"></h2>
+                <div class="meta" id="faultMeta"></div>
+            </div>
+            <div id="faultContent"></div>
+        </div>
+
+    </main>
+</div>
+
+<footer>
+    © 2026 · Диагностика с практикантом · Все права под замком
+</footer>
+
+<script>
+const posts = [
+    { tag: 'Электроника', title: 'Как собрать блок питания из хлама', desc: 'Пошаговая инструкция по созданию лабораторного БП из компьютерного.', link: '#' },
+    { tag: 'Самоделки', title: 'Усилитель на лампах своими руками', desc: 'Тёплый звук и ретро-эстетика в одном корпусе.', link: '#' },
+    { tag: 'Ремонт', title: 'Оживляем старый принтер', desc: 'Что делать, если техника пылится на антресоли 10 лет.', link: '#' },
+    { tag: 'Электроника', title: 'Пайка для начинающих', desc: 'От выбора паяльника до первой микросхемы.', link: '#' },
+    { tag: 'Самоделки', title: 'LED-часы на Arduino', desc: 'Проект выходного дня для любителей микроконтроллеров.', link: '#' },
+    { tag: 'Ремонт', title: 'Чистка ноутбука от пыли', desc: 'Почему перегрев убивает технику быстрее, чем возраст.', link: '#' },
+    { tag: 'Электроника', title: 'Делаем металлоискатель', desc: 'Простая схема на биениях частот для поисковика.', link: '#' },
+    { tag: 'Самоделки', title: 'Зарядное из компьютерного БП', desc: 'Вторая жизнь старого блока питания ATX.', link: '#' },
+    { tag: 'Ремонт', title: 'Замена термопасты', desc: 'Когда и как менять термоинтерфейс на процессоре.', link: '#' },
+    { tag: 'Электроника', title: 'Регулируемый стабилизатор LM317', desc: 'Универсальная микросхема для любых задач.', link: '#' },
+    { tag: 'Самоделки', title: 'Ночник с датчиком движения', desc: 'Автоматический свет в коридоре за вечер.', link: '#' },
+    { tag: 'Ремонт', title: 'Диагностика конденсаторов', desc: 'Как мультиметром найти вздутый конденсатор.', link: '#' }
+];
+
+const faults = {
+    p1: {
+        title: 'Замятие бумаги',
+        meta: 'Принтер · Механическая неисправность · Сложность: низкая',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Бумага застревает внутри принтера на любом из этапов прохождения: на входе, в области печки (фьюзера) или на выходе. Принтер останавливается, мигает индикатор ошибки, на компьютере появляется соответствующее уведомление.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Изношенные ролики подачи</strong> — резина со временем теряет сцепление и не может равномерно протянуть лист.</li>
+                    <li><strong>Влажная или слипшаяся бумага</strong> — несколько листов захватываются одновременно и сминаются.</li>
+                    <li><strong>Посторонние предметы</strong> в тракте: скрепки, обрывки старой бумаги, пыль.</li>
+                    <li><strong>Неисправность фьюзера</strong> — бумага прилипает к горячему валу.</li>
+                    <li><strong>Неправильно установленный лоток</strong> или ограничители формата.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Отключите принтер от сети.</li>
+                    <li>Откройте все доступные крышки и извлеките картридж.</li>
+                    <li>Аккуратно, <strong>двумя руками</strong>, вытяните замятый лист по ходу движения бумаги.</li>
+                    <li>Проверьте тракт фонариком — не остались ли обрывки.</li>
+                    <li>Протрите ролики подачи спирто-водяной смесью (1:1) или специальной жидкостью.</li>
+                    <li>Используйте сухую бумагу плотностью 80 г/м², предварительно распушив стопку.</li>
+                </ol>
+            </div>
+        `
+    },
+    p2: {
+        title: 'Полосы при печати',
+        meta: 'Принтер · Качество печати · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>На отпечатке видны горизонтальные или вертикальные полосы: белые, чёрные или цветные. Качество печати заметно падает, документы выглядят неряшливо.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Засохшие дюзы печатающей головки</strong> (струйные принтеры) — краска не поступает на бумагу.</li>
+                    <li><strong>Заканчивается тонер</strong> в картридже (лазерные принтеры).</li>
+                    <li><strong>Износ фотобарабана</strong> — повторяющиеся дефекты через равные промежутки.</li>
+                    <li><strong>Грязь на коронирующей проволоке</strong> или ролике заряда.</li>
+                    <li><strong>Неисправность ракельного ножа</strong> — тонер не счищается с барабана.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Для струйных: запустите штатную <strong>очистку печатающей головки</strong> через драйвер (2-3 цикла).</li>
+                    <li>Для лазерных: аккуратно потрясите картридж из стороны в сторону — распределите тонер.</li>
+                    <li>Распечатайте тестовую страницу и рассмотрите характер полос.</li>
+                    <li>Если полосы повторяются с одинаковым шагом — измеряйте его: это укажет на конкретный вал (барабан, магнитный вал, ролик заряда).</li>
+                    <li>Очистите коронирующую проволоку специальным ползунком (если предусмотрен).</li>
+                    <li>При износе фотобарабана — замените картридж или барабан.</li>
+                </ol>
+            </div>
+        `
+    },
+    p3: {
+        title: 'Не захватывает бумагу',
+        meta: 'Принтер · Подача бумаги · Сложность: низкая',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>При отправке задания на печать принтер гудит, пытается захватить лист, но бумага остаётся в лотке. Либо захватывается по несколько листов, либо не захватывается вовсе.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Загрязнение или износ ролика подачи</strong> — самая частая причина (90% случаев).</li>
+                    <li><strong>Слишком гладкая или скользкая бумага</strong> (фотобумага в обычном лотке).</li>
+                    <li><strong>Слипшиеся листы</strong> из-за влажности или статического электричества.</li>
+                    <li><strong>Сломан пружинный механизм</strong> прижима бумаги к ролику.</li>
+                    <li><strong>Засорение пылью и бумажной крошкой.</strong></li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Достаньте бумагу, распушите стопку, вставьте обратно, выровняв по ограничителям.</li>
+                    <li>Найдите ролик подачи (обычно резиновый, в глубине лотка).</li>
+                    <li>Протрите его <strong>спиртом или средством для восстановления резины</strong> (Platenclene).</li>
+                    <li>Если ролик потрескался или потерял форму — замените (артикул по модели принтера).</li>
+                    <li>Проверьте, не мешает ли что-то свободному прохождению бумаги.</li>
+                    <li>Не кладите в лоток больше половины максимального объёма.</li>
+                </ol>
+            </div>
+        `
+    },
+    p4: {
+        title: 'Ошибка картриджа',
+        meta: 'Принтер · Электроника · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Принтер выдаёт сообщение: «Картридж не распознан», «Неоригинальный картридж», «Неисправен картридж» или аналогичное. Печать заблокирована или работает с предупреждением.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Загрязнение контактов чипа</strong> картриджа и ответной части в принтере.</li>
+                    <li><strong>Сбой счётчика страниц</strong> — чип «думает», что тонер закончился.</li>
+                    <li><strong>Механическое повреждение чипа</strong> при установке.</li>
+                    <li><strong>Несовместимость картриджа</strong> (регион, модель, версия прошивки).</li>
+                    <li><strong>Блокировка производителем</strong> после обновления прошивки принтера.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Извлеките картридж, осмотрите чип — нет ли царапин, нагара, тонера на контактах.</li>
+                    <li>Протрите контакты <strong>безворсовой салфеткой со спиртом</strong>.</li>
+                    <li>Переустановите картридж до щелчка.</li>
+                    <li>Если сообщение о «пустом» картридже — выполните сброс счётчика (комбинация клавиш зависит от модели).</li>
+                    <li>Попробуйте другой картридж — если ошибка исчезнет, проблема в первом.</li>
+                    <li>Обновите или откатите прошивку принтера.</li>
+                </ol>
+            </div>
+        `
+    },
+    p5: {
+        title: 'Бледная печать',
+        meta: 'Принтер · Качество печати · Сложность: низкая',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Текст и изображения на отпечатке выглядят выцветшими, бледными, с низкой плотностью. Чёрный кажется серым, цвета — ненасыщенными.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Заканчивается тонер или чернила.</strong></li>
+                    <li><strong>Экономичный режим печати</strong> включён в настройках драйвера.</li>
+                    <li><strong>Неисправность высоковольтного блока питания</strong> — недостаточный заряд.</li>
+                    <li><strong>Износ магнитного вала</strong> картриджа.</li>
+                    <li><strong>Низкая температура фьюзера</strong> — тонер не закрепляется.</li>
+                    <li>Для струйных: <strong>засорение головки</strong> или попадание воздуха в шлейф СНПЧ.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Проверьте уровень тонера/чернил через утилиту принтера.</li>
+                    <li>Откройте свойства печати и убедитесь, что <strong>не включён экономичный режим</strong> и стоит нормальное качество.</li>
+                    <li>Потрясите картридж — если печать временно улучшится, тонер на исходе.</li>
+                    <li>Распечатайте «внутренний тест» принтера (без участия ПК) — если он тоже бледный, проблема в самом принтере.</li>
+                    <li>Для лазерных: проверьте настройки плотности тонера в сервисном меню.</li>
+                    <li>При стабильно бледной печати на новом картридже — диагностика высоковольтного блока.</li>
+                </ol>
+            </div>
+        `
+    },
+    p6: {
+        title: 'Не подключается к ПК',
+        meta: 'Принтер · Связь · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Компьютер не видит принтер: устройство отсутствует в списке, задания не отправляются, при USB-подключении нет звука подключения нового устройства.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Повреждение USB-кабеля</strong> или разъёма.</li>
+                    <li><strong>Сбой драйвера</strong> или очереди печати.</li>
+                    <li><strong>Зависшая служба диспетчера печати</strong> (Spooler) в Windows.</li>
+                    <li><strong>Проблемы с сетью</strong> (для сетевых/Wi-Fi принтеров): неверный IP, разные подсети.</li>
+                    <li><strong>Конфликт портов</strong> или устаревший драйвер после обновления ОС.</li>
+                    <li><strong>Блокировка антивирусом/файрволом.</strong></li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Попробуйте <strong>другой USB-кабель</strong> и другой порт (желательно напрямую в материнскую плату, не через хаб).</li>
+                    <li>Перезапустите службу «Диспетчер печати»: <em>services.msc → Print Spooler → Перезапустить</em>.</li>
+                    <li>Очистите очередь печати: остановите службу, удалите содержимое <em>C:\\Windows\\System32\\spool\\PRINTERS</em>, запустите службу.</li>
+                    <li>Удалите принтер и драйвер, установите заново с сайта производителя.</li>
+                    <li>Для сетевых: проверьте ping до IP принтера, убедитесь, что он в той же подсети.</li>
+                    <li>Проверьте диспетчер устройств — нет ли жёлтых восклицательных знаков.</li>
+                </ol>
+            </div>
+        `
+    },
+    c1: {
+        title: 'Синий экран смерти (BSOD)',
+        meta: 'Компьютер · Критическая ошибка · Сложность: высокая',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Операционная система внезапно прекращает работу, экран становится синим с белым текстом. Отображается код ошибки (например, CRITICAL_PROCESS_DIED, IRQL_NOT_LESS_OR_EQUAL) и рекомендация перезагрузить ПК.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Конфликт или сбой драйверов</strong> — самая частая причина (видеодрайвер, сетевая карта, антивирус).</li>
+                    <li><strong>Неисправная оперативная память</strong> — битые ячейки, плохой контакт в слоте.</li>
+                    <li><strong>Проблемы с накопителем</strong> — битые сектора, отходящий SATA-кабель, умирающий SSD.</li>
+                    <li><strong>Перегрев</strong> процессора или видеокарты.</li>
+                    <li><strong>Нестабильное питание</strong> — слабый БП, просадки напряжения.</li>
+                    <li><strong>Разгон</strong> компонентов сверх стабильных значений.</li>
+                    <li><strong>Вирусное ПО</strong>, повреждающее системные файлы.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li><strong>Запишите код ошибки</strong> (например, 0x0000007E) — это ключ к разгадке.</li>
+                    <li>Если система загружается: откройте <em>Просмотр событий → Система</em>, найдите событие BugCheck.</li>
+                    <li>Проанализируйте файл дампа <em>C:\\Windows\\Minidump</em> утилитой <strong>BlueScreenView</strong> или <strong>WinDbg</strong> — она покажет виновный драйвер.</li>
+                    <li>Проверьте ОЗП утилитой <strong>MemTest86</strong> (минимум 2 полных прохода).</li>
+                    <li>Проверьте накопитель: <em>chkdsk C: /f /r</em> и <strong>CrystalDiskInfo</strong> для SMART.</li>
+                    <li>Откатите недавно установленные драйверы или обновления.</li>
+                    <li>Сбросьте разгон в BIOS, проверьте температуры (<strong>HWMonitor</strong>).</li>
+                    <li>В крайнем случае — <em>sfc /scannow</em> и восстановление образа системы.</li>
+                </ol>
+            </div>
+        `
+    },
+    c2: {
+        title: 'Компьютер не включается',
+        meta: 'Компьютер · Питание · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>При нажатии кнопки питания ничего не происходит: вентиляторы не крутятся, индикаторы не горят, изображение на экране отсутствует. Либо вентиляторы стартуют и сразу глохнут.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Нет питания 220В</strong>: выключен БП, повреждён кабель, проблема с розеткой/удлинителем.</li>
+                    <li><strong>Неисправен блок питания</strong> — не выдаёт дежурное напряжение +5VSB.</li>
+                    <li><strong>Сломана кнопка Power</strong> на корпусе или отошли контакты на фронт-панели.</li>
+                    <li><strong>Короткое замыкание</strong> в цепи питания (пробитый конденсатор, замкнувший USB-порт).</li>
+                    <li><strong>Вышла из строя материнская плата</strong> (цепи VRM, мультиконтроллер).</li>
+                    <li><strong>Сработала защита БП</strong> от перегрузки или КЗ.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Проверьте <strong>тумблер на БП</strong> (должен быть в положении I) и кабель питания.</li>
+                    <li>Подключите ПК в заведомо рабочую розетку.</li>
+                    <li>Выполните <strong>тест скрепкой</strong>: замкните зелёный и любой чёрный провод на 24-контактном разъёме БП. Если вентилятор БП крутится — он жив.</li>
+                    <li>Попробуйте запустить ПК, <strong>замкнув контакты PWR_SW</strong> на материнской плате отвёрткой (исключает поломку кнопки).</li>
+                    <li>Отключите всё лишнее: видеокарту, диски, дополнительную память. Оставьте только процессор, одну планку ОЗУ, питание 24 pin и 4/8 pin CPU.</li>
+                    <li>Осмотрите материнскую плату: нет ли <strong>вздутых конденсаторов</strong>, следов гари.</li>
+                    <li>Сбросьте BIOS перемычкой CLR_CMOS или выниманием батарейки на 5 минут.</li>
+                </ol>
+            </div>
+        `
+    },
+    c3: {
+        title: 'Перегрев системы',
+        meta: 'Компьютер · Терморежим · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Компьютер работает нестабильно: самопроизвольные перезагрузки, троттлинг (падение производительности), вентиляторы воют на максимуме. При нагрузке система выключается. Датчики показывают температуру CPU/GPU выше 85-95°C.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Высохла термопаста</strong> на процессоре или видеокарте.</li>
+                    <li><strong>Пыль</strong> забила радиаторы и вентиляторы.</li>
+                    <li><strong>Неисправный вентилятор</strong> — не крутится или крутится медленно.</li>
+                    <li><strong>Плохой прижим кулера</strong> — ослабли крепления, перекос.</li>
+                    <li><strong>Нарушена циркуляция воздуха</strong> в корпусе: нет приточных/вытяжных вентиляторов, провода перекрывают поток.</li>
+                    <li><strong>Высокая температура в помещении.</strong></li>
+                    <li><strong>Разгон</strong> без адекватного охлаждения.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Установите <strong>HWMonitor</strong> или <strong>AIDA64</strong>, отслеживайте температуры в простое и под нагрузкой.</li>
+                    <li>Нормы: CPU в простое 30-45°C, под нагрузкой до 75-80°C; GPU аналогично.</li>
+                    <li>Выключите ПК, обесточьте, откройте крышку.</li>
+                    <li><strong>Продуйте</strong> радиаторы сжатым воздухом или мягкой кистью (вентилятор придерживайте, чтобы не раскручивался).</li>
+                    <li>Если температуры высокие — <strong>снимите кулер, очистите старую термопасту</strong> спиртом, нанесите новую (капля с горошину по центру).</li>
+                    <li>Проверьте, все ли вентиляторы крутятся, нет ли люфта.</li>
+                    <li>Организуйте правильный airflow: спереди/снизу — впуск, сзади/сверху — выпуск.</li>
+                    <li>Уберите разгон, если он был.</li>
+                </ol>
+            </div>
+        `
+    },
+    c4: {
+        title: 'Писки при загрузке',
+        meta: 'Компьютер · POST · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>При включении компьютер издаёт звуковые сигналы из системного спикера: короткие, длинные, серии. Экран может оставаться чёрным. Каждый производитель BIOS (AMI, Award, Phoenix) имеет свою кодировку.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Расшифровка сигналов (AMI BIOS)</h3>
+                <ul>
+                    <li><strong>1 короткий</strong> — всё в порядке, POST пройден.</li>
+                    <li><strong>2 коротких</strong> — ошибка чётности ОЗУ.</li>
+                    <li><strong>3 коротких</strong> — ошибка первых 64 КБ ОЗУ.</li>
+                    <li><strong>4 коротких</strong> — неисправен системный таймер.</li>
+                    <li><strong>5 коротких</strong> — ошибка процессора.</li>
+                    <li><strong>6 коротких</strong> — ошибка клавиатурного контроллера.</li>
+                    <li><strong>7 коротких</strong> — ошибка инициализации видео.</li>
+                    <li><strong>8 коротких</strong> — ошибка видеопамяти.</li>
+                    <li><strong>1 длинный + 2 коротких</strong> — не определена видеокарта.</li>
+                    <li><strong>1 длинный + 3 коротких</strong> — видеокарта неисправна.</li>
+                    <li><strong>Непрерывный сигнал</strong> — проблема с питанием или ОЗУ.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Точно <strong>посчитайте количество и длительность</strong> сигналов.</li>
+                    <li>Определите версию BIOS (написано на микросхеме или при кратковременном появлении заставки).</li>
+                    <li>Найдите таблицу расшифровки именно для вашего BIOS в интернете.</li>
+                    <li>Выключите ПК, обесточьте.</li>
+                    <li>В зависимости от ошибки: <strong>выньте и вставьте обратно</strong> ОЗУ, видеокарту, проверьте их контакты.</li>
+                    <li>Попробуйте другую планку памяти или другой слот.</li>
+                    <li>Очистите контакты ластиком (для ОЗУ и видеокарты).</li>
+                    <li>Проверьте дополнительное питание видеокарты.</li>
+                </ol>
+            </div>
+        `
+    },
+    c5: {
+        title: 'Медленная работа',
+        meta: 'Компьютер · Производительность · Сложность: средняя',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>Компьютер «тормозит»: долго загружается, программы открываются с задержкой, отклик системы вялый, диск постоянно загружен на 100%, возможны фризы.</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Перегрузка автозагрузки</strong> — десятки программ стартуют вместе с Windows.</li>
+                    <li><strong>Мало оперативной памяти</strong> (менее 8 ГБ для современной системы), активен файл подкачки.</li>
+                    <li><strong>Медленный HDD</strong> вместо SSD, фрагментация, битые сектора.</li>
+                    <li><strong>Вирусы и майнеры</strong>, скрыто нагружающие систему.</li>
+                    <li><strong>Фоновые обновления</strong> Windows или антивируса.</li>
+                    <li><strong>Перегрев и троттлинг</strong> процессора.</li>
+                    <li><strong>Заполненный системный диск</strong> (менее 10-15% свободно).</li>
+                    <li><strong>Устаревшие драйверы</strong>, особенно чипсета и видео.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Откройте <strong>Диспетчер задач</strong> (Ctrl+Shift+Esc), вкладка «Производительность» — смотрите загрузку CPU, RAM, Disk.</li>
+                    <li>Во вкладке «Процессы» отсортируйте по загрузке диска/CPU — найдите виновника.</li>
+                    <li>Вкладка «Автозагрузка» — отключите всё лишнее.</li>
+                    <li>Проверьте систему антивирусом (<strong>Dr.Web CureIt!</strong> или <strong>Malwarebytes</strong>).</li>
+                    <li>Проверьте SMART диска (<strong>CrystalDiskInfo</strong>), при необходимости замените HDD на SSD.</li>
+                    <li>Очистите диск: <em>cleanmgr</em>, удалите временные файлы, старые загрузки.</li>
+                    <li>Проверьте температуры под нагрузкой.</li>
+                    <li>Обновите драйверы чипсета с сайта производителя материнской платы.</li>
+                    <li>Если ничего не помогает — крайняя мера: переустановка Windows.</li>
+                </ol>
+            </div>
+        `
+    },
+    c6: {
+        title: 'Не видит жёсткий диск',
+        meta: 'Компьютер · Накопители · Сложность: высокая',
+        content: `
+            <div class="fault-section">
+                <h3>Описание</h3>
+                <p>BIOS/UEFI не обнаруживает жёсткий диск или SSD. Windows не загружается (ошибка «No bootable device», «BOOTMGR is missing»), либо загрузка идёт, но диск отсутствует в «Мой компьютер».</p>
+            </div>
+            <div class="fault-section">
+                <h3>Причины</h3>
+                <ul>
+                    <li><strong>Отошёл SATA-кабель</strong> данных или питания.</li>
+                    <li><strong>Неисправен SATA-порт</strong> на материнской плате.</li>
+                    <li><strong>Сбой настроек BIOS</strong> — отключён контроллер SATA, неверный режим (IDE/AHCI/RAID).</li>
+                    <li><strong>Повреждение контроллера диска</strong> (электронная плата HDD/SSD).</li>
+                    <li><strong>Механическая неисправность HDD</strong> — заклинившие головки, неисправный двигатель.</li>
+                    <li><strong>Износ ячеек SSD</strong> — переход в режим «read-only» или полная смерть.</li>
+                    <li><strong>Повреждение MBR/GPT</strong> или таблицы разделов.</li>
+                </ul>
+            </div>
+            <div class="fault-section">
+                <h3>Диагностика и устранение</h3>
+                <ol>
+                    <li>Зайдите в BIOS — определяется ли диск там? Если нет — проблема аппаратная.</li>
+                    <li>Проверьте <strong>подключение кабелей</strong>: переподключите SATA-данные и питание, попробуйте другой порт.</li>
+                    <li>Замените SATA-кабель на заведомо исправный.</li>
+                    <li>Проверьте в BIOS режим SATA: для современных систем — <strong>AHCI</strong>.</li>
+                    <li>Послушайте HDD: <strong>тихий равномерный шум</strong> — норма; щелчки, писк, стук — механическая поломка.</li>
+                    <li>Подключите диск к другому ПК или через USB-адаптер — определяется ли там?</li>
+                    <li>Если диск определяется, но нет разделов — <strong>Управление дисками</strong> (diskmgmt.msc), инициализируйте и создайте том.</li>
+                    <li>Для SSD: проверьте утилитой производителя (<strong>SSD Z</strong>, <strong>Vendor Toolbox</strong>) состояние SMART и ресурс TBW.</li>
+                    <li>Если данные критичны, а диск щёлкает — <strong>немедленно обесточьте</strong> и обратитесь в сервис восстановления данных. Самодеятельность добьёт носитель.</li>
+                </ol>
+            </div>
+        `
+    }
+};
+
+function toggleCategory(btn, id) {
+    const list = document.getElementById(id);
+    const isOpen = list.classList.contains('open');
+
+    document.querySelectorAll('.fault-list').forEach(l => l.classList.remove('open'));
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+
+    if (!isOpen) {
+        list.classList.add('open');
+        btn.classList.add('active');
+    }
+}
+
+function showFault(id) {
+    const fault = faults[id];
+    if (!fault) return;
+    document.getElementById('faultTitle').textContent = fault.title;
+    document.getElementById('faultMeta').textContent = fault.meta;
+    document.getElementById('faultContent').innerHTML = fault.content;
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('faultPage').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showHome() {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('home').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPosts() {
+    const grid = document.getElementById('postsGrid');
+    const shuffled = [...posts].sort(() => Math.random() - 0.5).slice(0, 6);
+    grid.innerHTML = shuffled.map(p => `
+        <div class="post-card" onclick="window.open('${p.link}', '_blank')">
+            <span class="post-tag">${p.tag}</span>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <span class="post-link">Читать →</span>
+        </div>
+    `).join('');
+}
+
+renderPosts();
+</script>
+
+</body>
+</html>
